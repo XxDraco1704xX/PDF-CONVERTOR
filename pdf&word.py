@@ -1,9 +1,10 @@
 import pdfplumber
 from docx import Document
 import os #file library
+from docx2pdf import convert as docx2pdf_convert
 
 
-def convert(user_input: str):
+def pdf_to_word(user_input: str):
     """
     Converts a PDF file to a Word (.docx) file.
     Takes the file path provided by the user and saves the output
@@ -18,7 +19,7 @@ def convert(user_input: str):
 
         with pdfplumber.open(user_input) as pdf: #Using pdfplumer opern [file specified] as a pdf:
             doc = Document()
-            doc.add_heading("Converted Document", level=1)
+            doc.add_heading("Converted Document", level=1) #Agregates such as a title
 
             for i, page in enumerate(pdf.pages):
                 text = page.extract_text()
@@ -55,19 +56,44 @@ def convert(user_input: str):
             # Specifies the main problem and allows the user to input again
             print(f"\n Error: {not_found}")
             new_input = input("\n Please enter the correct file path: ").strip()
-            return convert(new_input)  # Recursive retry
-
+            return pdf_to_word(new_input)  # Recursive retry
+        
+def word_to_pdf(input_path: str) -> str:
+    #Converts a Word (.docx) file to PDF.
+ 
+    if not os.path.exists(input_path):
+        try:
+            raise ValueError(
+                f"File not found: '{input_path}'\n"
+                "   > Check that the path exists and the file name is correct."
+            )
+        except ValueError as e:
+            print(f"\n Error: {e}")
+            new_input = input("\n Please enter the correct file path: ").strip()
+            return word_to_pdf(new_input)
+ 
+    output_path = os.path.splitext(input_path)[0] + ".pdf"
+ 
+    print(f"\n Converting: {os.path.basename(input_path)} → .pdf")
+    docx2pdf_convert(input_path, output_path)
+    print(f" Success! File saved at: {output_path}")
+    return output_path
 
 def main():
     print("============================")
-    print("     PDF to Word Converter  ") #UI
+    print("     PDF ↔ converter  ") #UI
     print("============================")
+    print("\n  Press [1] PDF → Word")
+    print("  Or press [2] Word → PDF")
 
     # Create a variable to keep user input
-    user_input = input("\nEnter the full path to your PDF file: ").strip()
-
-    result = convert(user_input)
-  
+    choice = input("\nChoose (1 or 2): ").strip()
+    user_input = input("\nEnter the full path of your file: ").strip()
+    result = pdf_to_word(user_input)
+    if choice == "1":
+        pdf_to_word(user_input)
+    elif choice == "2":
+        word_to_pdf(user_input)
     if result:
         print("\n Done! Your Word file is ready.")
 
